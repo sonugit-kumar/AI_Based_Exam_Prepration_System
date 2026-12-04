@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartPrep AI | AI Classroom & Topic Test</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #192f34;
+      color: #ffffff;
+      padding: 30px 20px;
+      min-height: 100vh;
+    }
+    .container { max-width: 920px; margin: auto; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-back {
+      background: #203a40;
+      border: 1px solid #36545a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn-back:hover { border-color: #48c78e; color: #48c78e; }
+    .card {
+      background: #203a40;
+      border: 1px solid #36545a;
+      border-radius: 13px;
+      padding: 26px;
+      margin-bottom: 22px;
+    }
+    .card h2, .card h3 { margin-bottom: 14px; color: #ffffff; }
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topic-pill {
+      padding: 12px 18px;
+      border-radius: 8px;
+      background: #172f34;
+      border: 1px solid #456168;
+      color: #dce7e7;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .topic-pill:hover { border-color: #48c78e; transform: translateY(-2px); }
+    .topic-pill.active {
+      border-color: #48c78e;
+      background: rgba(72, 199, 142, 0.15);
+      color: #48c78e;
+      font-weight: 700;
+    }
+    .badge-ai {
+      background: rgba(72, 199, 142, 0.15);
+      color: #48c78e;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .eli5-box {
+      font-size: 16px;
+      line-height: 1.75;
+      background: #172f34;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 4px solid #48c78e;
+      color: #e6f0f0;
+      margin: 16px 0;
+    }
+    .exam-tip {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .btn-primary {
+      background: #079653;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: #087d48; transform: translateY(-2px); }
+    .question-box {
+      background: #172f34;
+      border: 1px solid #36545a;
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .question-box p { font-weight: 600; margin-bottom: 12px; color: #ffffff; }
+    .option-label {
+      display: block;
+      padding: 10px 14px;
+      margin: 8px 0;
+      background: #203a40;
+      border: 1px solid #36545a;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .option-label:hover { border-color: #48c78e; }
+    .scorecard {
+      border: 2px solid #48c78e;
+      background: #172f34;
+    }
+    .score-big {
+      font-size: 38px;
+      font-weight: 800;
+      color: #48c78e;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <button class="btn-back" onclick="window.location.href='dashboard.html'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <span class="badge-ai"><i class="fas fa-robot"></i> SmartPrep AI Child-Friendly Tutor</span>
+    </div>
+
+    <h1 id="subject-heading" style="font-size: 28px; margin-bottom: 20px;">Loading Subject...</h1>
+
+    <!-- 1. Topic List -->
+    <div class="card">
+      <h3><i class="fas fa-book-open" style="color:#48c78e;"></i> 1. Choose a Topic to Study</h3>
+      <p style="color:#b6c5c5; font-size:13px; margin-bottom:16px;">
+        Click any topic below. AI will explain it like a story for a beginner, followed by a quick qualification test.
+      </p>
+      <div id="topic-list" class="topic-grid"></div>
+    </div>
+
+    <!-- 2. AI Child-Friendly Explanation -->
+    <div id="lesson-box" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 id="lesson-title" style="margin:0;"></h2>
+        <span class="badge-ai">🧸 Explained Like a Child</span>
+      </div>
+      <div id="lesson-eli5" class="eli5-box"></div>
+      <div id="lesson-tip" class="exam-tip"></div>
+      <button class="btn-primary" onclick="startTopicQuiz()">
+        <i class="fas fa-pen-to-square"></i> Take Topic Test Now
+      </button>
+    </div>
+
+    <!-- 3. Topic Test -->
+    <div id="quiz-box" class="card" style="display:none;">
+      <h3><i class="fas fa-clipboard-check" style="color:#48c78e;"></i> Topic Qualification Test</h3>
+      <div id="quiz-questions"></div>
+      <button class="btn-primary" onclick="submitTopicQuiz()">
+        <i class="fas fa-check-circle"></i> Submit & View Scorecard
+      </button>
+    </div>
+
+    <!-- 4. Scorecard -->
+    <div id="scorecard-box" class="card scorecard" style="display:none;">
+      <h2>🏆 Topic Scorecard</h2>
+      <div id="scorecard-result"></div>
+      <button class="btn-primary" style="margin-top:16px;" onclick="window.location.href='dashboard.html'">
+        <i class="fas fa-chart-line"></i> Save & Check Dashboard Progress
+      </button>
+    </div>
+  </div>
+
+  <script src="study-progress.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const subjectKey = params.get("subject") || "python";
+    const subject = SYLLABUS_DATA[subjectKey] || SYLLABUS_DATA["python"];
+    let currentTopic = null;
+
+    document.getElementById("subject-heading").innerText = `${subject.icon} ${subject.title}`;
+    const topicList = document.getElementById("topic-list");
+
+    const savedProgress = getStudyProgress()[subjectKey] || {};
+
+    subject.topics.forEach((topic, idx) => {
+      const btn = document.createElement("div");
+      btn.className = "topic-pill";
+      const isDone = savedProgress[topic.id]?.completed;
+      btn.innerHTML = `${idx + 1}. ${topic.name} ${isDone ? "✅" : ""}`;
+      btn.onclick = () => selectTopic(topic, btn);
+      topicList.appendChild(btn);
+    });
+
+    function selectTopic(topic, el) {
+      currentTopic = topic;
+      document.querySelectorAll(".topic-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+
+      document.getElementById("lesson-box").style.display = "block";
+      document.getElementById("quiz-box").style.display = "none";
+      document.getElementById("scorecard-box").style.display = "none";
+
+      document.getElementById("lesson-title").innerText = topic.name;
+      document.getElementById("lesson-eli5").innerText = topic.eli5;
+      document.getElementById("lesson-tip").innerHTML = `<strong>🎯 GATE / IT Officer / UGC NET Key Point:</strong> ${topic.examTip}`;
+      document.getElementById("lesson-box").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function startTopicQuiz() {
+      const qBox = document.getElementById("quiz-questions");
+      qBox.innerHTML = "";
+      currentTopic.quiz.forEach((item, qIdx) => {
+        qBox.innerHTML += `
+          <div class="question-box">
+            <p>Q${qIdx + 1}: ${item.q}</p>
+            ${item.options.map((opt, oIdx) => `
+              <label class="option-label">
+                <input type="radio" name="q${qIdx}" value="${oIdx}" style="margin-right:8px;"> ${opt}
+              </label>
+            `).join("")}
+          </div>
+        `;
+      });
+      document.getElementById("quiz-box").style.display = "block";
+      document.getElementById("quiz-box").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function submitTopicQuiz() {
+      let correct = 0;
+      currentTopic.quiz.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+        if (selected && Number(selected.value) === item.ans) correct++;
+      });
+
+      const total = currentTopic.quiz.length;
+      const percent = Math.round((correct / total) * 100);
+      saveTopicScore(subjectKey, currentTopic.id, percent);
+
+      document.getElementById("quiz-box").style.display = "none";
+      document.getElementById("scorecard-box").style.display = "block";
+      document.getElementById("scorecard-result").innerHTML = `
+        <p style="color:#b6c5c5;">Subject: <strong>${subject.title}</strong> | Topic: <strong>${currentTopic.name}</strong></p>
+        <div class="score-big">${percent}% (${correct}/${total} Correct)</div>
+        <p style="font-size:15px; color:${percent >= 50 ? '#48c78e' : '#f59e0b'};">
+          ${percent >= 50 
+            ? "✅ Qualified! Progress added to your GATE, IT Officer, UGC NET & University Exam tracker." 
+            : "⚠️ Score below 50%. Re-read the AI explanation above and try again!"}
+        </p>
+      `;
+      document.getElementById("scorecard-box").scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
